@@ -1,5 +1,6 @@
-import { useSuspenseQuery } from "@tanstack/react-query";
-import { createFileRoute, useRouterState } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
+import { createFileRoute } from "@tanstack/react-router";
+import { PendingScreen } from "../pending-screen";
 import { queryClient } from "../query-client";
 import { PAGE_SIZE, usersQueryOptions } from "../users-query";
 
@@ -10,21 +11,22 @@ export const Route = createFileRoute("/")({
     void queryClient.ensureQueryData(usersQueryOptions(deps));
   },
   component: UsersPage,
-  errorComponent: ({ error }) => <p>{error.message}</p>,
 });
 
 function UsersPage() {
   const { page } = Route.useSearch();
   const navigate = Route.useNavigate();
-  const isNavigating = useRouterState({ select: (state) => state.isLoading });
-  const { data } = useSuspenseQuery(usersQueryOptions({ page }));
+  const { data, error, isPlaceholderData } = useQuery(usersQueryOptions({ page }));
+
+  if (error) return <p>{error.message}</p>;
+  if (!data) return <PendingScreen />;
 
   const lastPage = Math.ceil(data.total / PAGE_SIZE);
   const goToPage = (next: number) => navigate({ search: { page: next } });
 
   return (
     <main>
-      <h1>Users {isNavigating && <small>loading…</small>}</h1>
+      <h1>Users {isPlaceholderData && <small>loading…</small>}</h1>
 
       <table>
         <thead>
