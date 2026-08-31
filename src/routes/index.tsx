@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
+import { currentDateQueryOptions } from "../current-date-query";
 import { PendingScreen } from "../pending-screen";
 import { queryClient } from "../query-client";
 import { PAGE_SIZE, usersQueryOptions } from "../users-query";
@@ -7,8 +8,10 @@ import { PAGE_SIZE, usersQueryOptions } from "../users-query";
 export const Route = createFileRoute("/")({
   validateSearch: (search: Record<string, unknown>) => ({ page: Number(search.page ?? 1) }),
   loaderDeps: ({ search }) => ({ page: search.page }),
-  loader: ({ deps }) => {
+  loader: async ({ deps }) => {
     void queryClient.ensureQueryData(usersQueryOptions(deps));
+    const { day, month, year } = await queryClient.ensureQueryData(currentDateQueryOptions());
+    return { breadcrumb: `Users ${day}/${month}/${year}` };
   },
   component: UsersPage,
 });

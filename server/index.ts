@@ -21,4 +21,9 @@ app.get<{ Querystring: { page?: string; pageSize?: string } }>("/api/users", asy
   return { rows: users.slice(start, start + pageSize), total: users.length };
 });
 
+app.get("/api/current-date", async () => {
+  const now = new Date();
+  return { day: now.getDate(), month: now.getMonth() + 1, year: now.getFullYear() };
+});
+
 await app.listen({ port: 3000 });
