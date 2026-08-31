@@ -1,5 +1,6 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
+import { useDeferredValue } from "react";
 import { PendingScreen } from "../pending-screen";
 import { queryClient } from "../query-client";
 import { PAGE_SIZE, usersQueryOptions } from "../users-query";
@@ -16,7 +17,9 @@ export const Route = createFileRoute("/")({
 function UsersPage() {
   const { page } = Route.useSearch();
   const navigate = Route.useNavigate();
-  const { data, error } = useSuspenseQuery(usersQueryOptions({ page }));
+  const deferredPage = useDeferredValue(page);
+  const { data, error } = useSuspenseQuery(usersQueryOptions({ page: deferredPage }));
+  const isStale = deferredPage !== page;
 
   if (error) return <p>{error.message}</p>;
   if (!data) return <PendingScreen />;
@@ -26,7 +29,7 @@ function UsersPage() {
 
   return (
     <main>
-      <h1>Users</h1>
+      <h1>Users {isStale && <small>loading…</small>}</h1>
 
       <table>
         <thead>
