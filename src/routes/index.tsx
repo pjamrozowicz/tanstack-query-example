@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { PendingScreen } from "../pending-screen";
 import { queryClient } from "../query-client";
@@ -16,7 +16,7 @@ export const Route = createFileRoute("/")({
 function UsersPage() {
   const { page } = Route.useSearch();
   const navigate = Route.useNavigate();
-  const { data, error, isPlaceholderData } = useQuery(usersQueryOptions({ page }));
+  const { data, error } = useSuspenseQuery(usersQueryOptions({ page }));
 
   if (error) return <p>{error.message}</p>;
   if (!data) return <PendingScreen />;
@@ -26,7 +26,7 @@ function UsersPage() {
 
   return (
     <main>
-      <h1>Users {isPlaceholderData && <small>loading…</small>}</h1>
+      <h1>Users</h1>
 
       <table>
         <thead>

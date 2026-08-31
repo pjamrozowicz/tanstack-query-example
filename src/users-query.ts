@@ -1,4 +1,4 @@
-import { keepPreviousData, queryOptions } from "@tanstack/react-query";
+import { queryOptions } from "@tanstack/react-query";
 
 type User = { id: number; name: string; email: string; signedUpAt: string };
 type UsersPage = { rows: User[]; total: number };
@@ -9,7 +9,6 @@ export const usersQueryOptions = ({ page }: { page: number }) =>
   queryOptions({
     queryKey: ["users", page],
     queryFn: () => fetchUsers(page),
-    placeholderData: keepPreviousData,
     staleTime: 30_000,
   });
 
